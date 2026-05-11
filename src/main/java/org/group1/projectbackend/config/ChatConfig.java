@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-@EnableConfigurationProperties(ChatProperties.class)
+@EnableConfigurationProperties(OpenAiProperties.class)
 public class ChatConfig {
 
     @Bean
-    public RestClient openAiRestClient(ChatProperties properties) {
+    public RestClient openAiRestClient(OpenAiProperties properties) {
         return RestClient.builder()
                 .baseUrl(properties.getBaseUrl())
                 .build();

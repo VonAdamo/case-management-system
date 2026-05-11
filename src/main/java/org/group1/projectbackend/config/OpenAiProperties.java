@@ -3,12 +3,12 @@ package org.group1.projectbackend.config;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "chat.ai")
-public class ChatProperties {
+@ConfigurationProperties(prefix = "openai")
+public class OpenAiProperties {
 
     private String apiKey;
     private String baseUrl = "https://api.openai.com/v1";
-    @NotBlank(message = "chat.ai.model must not be blank")
+    @NotBlank(message = "openai.model must not be blank")
     private String model = "gpt-4.1-mini";
 
     public String getApiKey() {

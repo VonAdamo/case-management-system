@@ -74,4 +74,19 @@ public class GlobalExceptionHandler {
                         "message", "Internal server error"
                 ));
     }
+
+    @ExceptionHandler(ChatServiceException.class)
+    public ResponseEntity<Map<String, Object>> handleChatServiceException(ChatServiceException ex) {
+        logger.error("Chat service exception", ex);
+
+        String message = ex.getMessage() != null ? ex.getMessage() : "Chat service error";
+
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of(
+                        "timestamp", LocalDateTime.now(),
+                        "status", HttpStatus.BAD_GATEWAY.value(),
+                        "error", "Bad Gateway",
+                        "message", message
+                ));
+    }
 }

@@ -30,6 +30,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/tickets/new").hasAnyRole("USER", "ADMIN", "HANDLER")
                         .requestMatchers(HttpMethod.POST, "/tickets").hasAnyRole("USER", "ADMIN", "HANDLER")
                         .requestMatchers(HttpMethod.POST, "/api/tickets").hasAnyRole("USER", "ADMIN", "HANDLER")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/chat").hasAnyRole("USER", "ADMIN", "HANDLER")
                         .requestMatchers("/activitylogs/**").hasAnyRole("ADMIN", "HANDLER")
                         .requestMatchers("/comments/**").hasAnyRole("ADMIN", "HANDLER")
                         .requestMatchers("/api/documents/**").hasAnyRole("ADMIN", "HANDLER")

@@ -8,7 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.group1.projectbackend.dto.chat.ChatResponse;
+import org.group1.projectbackend.exception.AiServiceTimeoutException;
+import org.group1.projectbackend.exception.AiServiceUnavailableException;
 import org.group1.projectbackend.exception.GlobalExceptionHandler;
+import org.group1.projectbackend.exception.OpenAiApiException;
 import org.group1.projectbackend.service.ChatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -118,6 +121,72 @@ class ChatControllerTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sessionId").value("generated-session-id"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void shouldReturnServiceUnavailableWhenAiServiceCannotBeReached() throws Exception {
+        when(chatService.chat(any())).thenThrow(
+                new AiServiceUnavailableException("The AI service could not be reached. Please try again later.")
+        );
+
+        mockMvc.perform(post("/api/v1/chat")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "personality": "helper",
+                                  "message": "How do I reset a locked account?"
+                                }
+                                """))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.error").value("AI service unavailable"))
+                .andExpect(jsonPath("$.message").value("The AI service could not be reached. Please try again later."));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void shouldReturnGatewayTimeoutWhenAiServiceTimesOut() throws Exception {
+        when(chatService.chat(any())).thenThrow(
+                new AiServiceTimeoutException("The AI service timed out. Please try again later.")
+        );
+
+        mockMvc.perform(post("/api/v1/chat")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "personality": "helper",
+                                  "message": "How do I reset a locked account?"
+                                }
+                                """))
+                .andExpect(status().isGatewayTimeout())
+                .andExpect(jsonPath("$.status").value(504))
+                .andExpect(jsonPath("$.error").value("AI service timeout"))
+                .andExpect(jsonPath("$.message").value("The AI service timed out. Please try again later."));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void shouldReturnBadGatewayWhenOpenAiReturnsError() throws Exception {
+        when(chatService.chat(any())).thenThrow(
+                new OpenAiApiException("The AI service returned an error. Please try again later.")
+        );
+
+        mockMvc.perform(post("/api/v1/chat")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "personality": "helper",
+                                  "message": "How do I reset a locked account?"
+                                }
+                                """))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.status").value(502))
+                .andExpect(jsonPath("$.error").value("AI service error"))
+                .andExpect(jsonPath("$.message").value("The AI service returned an error. Please try again later."));
     }
 
     @Test

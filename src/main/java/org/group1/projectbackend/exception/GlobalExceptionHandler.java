@@ -66,13 +66,56 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleIllegalState(IllegalStateException ex) {
         logger.error("Unhandled illegal state exception", ex);
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of(
-                        "timestamp", LocalDateTime.now(),
-                        "status", HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                        "error", "Internal Server Error",
-                        "message", "Internal server error"
-                ));
+        return buildErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Internal Server Error",
+                "Internal server error"
+        );
+    }
+
+    @ExceptionHandler(AiServiceUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleAiServiceUnavailable(AiServiceUnavailableException ex) {
+        logger.error("AI service unavailable", ex);
+
+        String message = ex.getMessage() != null
+                ? ex.getMessage()
+                : "The AI service could not be reached. Please try again later.";
+
+        return buildErrorResponse(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "AI service unavailable",
+                message
+        );
+    }
+
+    @ExceptionHandler(AiServiceTimeoutException.class)
+    public ResponseEntity<Map<String, Object>> handleAiServiceTimeout(AiServiceTimeoutException ex) {
+        logger.error("AI service timeout", ex);
+
+        String message = ex.getMessage() != null
+                ? ex.getMessage()
+                : "The AI service timed out. Please try again later.";
+
+        return buildErrorResponse(
+                HttpStatus.GATEWAY_TIMEOUT,
+                "AI service timeout",
+                message
+        );
+    }
+
+    @ExceptionHandler(OpenAiApiException.class)
+    public ResponseEntity<Map<String, Object>> handleOpenAiApiException(OpenAiApiException ex) {
+        logger.error("OpenAI API error", ex);
+
+        String message = ex.getMessage() != null
+                ? ex.getMessage()
+                : "The AI service returned an error. Please try again later.";
+
+        return buildErrorResponse(
+                HttpStatus.BAD_GATEWAY,
+                "AI service error",
+                message
+        );
     }
 
     @ExceptionHandler(ChatServiceException.class)
@@ -81,11 +124,23 @@ public class GlobalExceptionHandler {
 
         String message = ex.getMessage() != null ? ex.getMessage() : "Chat service error";
 
-        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+        return buildErrorResponse(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "AI service unavailable",
+                message
+        );
+    }
+
+    private ResponseEntity<Map<String, Object>> buildErrorResponse(
+            HttpStatus status,
+            String error,
+            String message
+    ) {
+        return ResponseEntity.status(status)
                 .body(Map.of(
                         "timestamp", LocalDateTime.now(),
-                        "status", HttpStatus.BAD_GATEWAY.value(),
-                        "error", "Bad Gateway",
+                        "status", status.value(),
+                        "error", error,
                         "message", message
                 ));
     }

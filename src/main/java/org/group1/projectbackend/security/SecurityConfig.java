@@ -27,6 +27,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/error", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/tickets/new").hasAnyRole("USER", "ADMIN", "HANDLER")
                         .requestMatchers(HttpMethod.POST, "/tickets").hasAnyRole("USER", "ADMIN", "HANDLER")
                         .requestMatchers(HttpMethod.POST, "/api/tickets").hasAnyRole("USER", "ADMIN", "HANDLER")

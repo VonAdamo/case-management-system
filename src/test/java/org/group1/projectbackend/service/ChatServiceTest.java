@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -11,6 +12,7 @@ import java.util.List;
 import org.group1.projectbackend.dto.chat.ChatMessage;
 import org.group1.projectbackend.dto.chat.ChatRequest;
 import org.group1.projectbackend.dto.chat.ChatResponse;
+import org.group1.projectbackend.exception.AiServiceUnavailableException;
 import org.group1.projectbackend.service.impl.ChatServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,7 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(MockitoExtension.class)
 class ChatServiceTest {
@@ -110,5 +113,26 @@ class ChatServiceTest {
                 "generated-session-id",
                 new ChatMessage("assistant", "Here is a helpful answer.")
         );
+    }
+
+    @Test
+    void shouldPropagateOpenAiClientExceptionWithoutSavingHistory() {
+        when(chatMemoryService.resolveSessionId(null)).thenReturn("session-123");
+        when(personalityPromptService.resolvePersonality("coder")).thenReturn("coder");
+        when(personalityPromptService.getSystemPrompt("coder")).thenReturn("You are a coding assistant.");
+        when(chatMemoryService.getMessages("session-123")).thenReturn(history);
+        when(openAiClient.generateResponse(
+                "You are a coding assistant.",
+                "How do I reset a locked account?",
+                history
+        )).thenThrow(new AiServiceUnavailableException(
+                "The AI service could not be reached. Please try again later."
+        ));
+
+        assertThatThrownBy(() -> chatService.chat(request))
+                .isInstanceOf(AiServiceUnavailableException.class)
+                .hasMessage("The AI service could not be reached. Please try again later.");
+
+        verify(chatMemoryService, never()).saveMessage(eq("session-123"), any(ChatMessage.class));
     }
 }

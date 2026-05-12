@@ -16,37 +16,37 @@ class PersonalityPromptServiceTest {
     }
 
     @Test
-    void shouldReturnHelperAsDefaultWhenPersonalityIsMissing() {
-        assertThat(personalityPromptService.resolvePersonality(null)).isEqualTo("helper");
-        assertThat(personalityPromptService.resolvePersonality("")).isEqualTo("helper");
-        assertThat(personalityPromptService.resolvePersonality("   ")).isEqualTo("helper");
+    void shouldReturnAgentAsDefaultWhenPersonalityIsMissing() {
+        assertThat(personalityPromptService.resolvePersonality(null)).isEqualTo("agent");
+        assertThat(personalityPromptService.resolvePersonality("")).isEqualTo("agent");
+        assertThat(personalityPromptService.resolvePersonality("   ")).isEqualTo("agent");
     }
 
     @Test
-    void shouldReturnHelperAsDefaultWhenPersonalityIsInvalid() {
-        assertThat(personalityPromptService.resolvePersonality("wizard")).isEqualTo("helper");
+    void shouldReturnAgentAsDefaultWhenPersonalityIsInvalid() {
+        assertThat(personalityPromptService.resolvePersonality("wizard")).isEqualTo("agent");
     }
 
     @Test
     void shouldResolveSupportedPersonalities() {
-        assertThat(personalityPromptService.resolvePersonality("helper")).isEqualTo("helper");
-        assertThat(personalityPromptService.resolvePersonality("coder")).isEqualTo("coder");
-        assertThat(personalityPromptService.resolvePersonality("pirate")).isEqualTo("pirate");
+        assertThat(personalityPromptService.resolvePersonality("agent")).isEqualTo("agent");
+        assertThat(personalityPromptService.resolvePersonality("customer-service")).isEqualTo("customer-service");
+        assertThat(personalityPromptService.resolvePersonality("technical-support")).isEqualTo("technical-support");
     }
 
     @Test
-    void shouldReturnPromptForCoder() {
-        String prompt = personalityPromptService.getSystemPrompt("coder");
+    void shouldReturnPromptForCustomerService() {
+        String prompt = personalityPromptService.getSystemPrompt("customer-service");
 
-        assertThat(prompt).contains("programming");
-        assertThat(prompt).contains("pedagogical");
+        assertThat(prompt).contains("kundtjänstassistent");
+        assertThat(prompt).contains("användarfokuserad");
     }
 
     @Test
-    void shouldReturnPiratePromptForPiratePersonality() {
-        String prompt = personalityPromptService.getSystemPrompt("pirate");
+    void shouldReturnPromptForTechnicalSupport() {
+        String prompt = personalityPromptService.getSystemPrompt("technical-support");
 
-        assertThat(prompt).contains("pirate");
-        assertThat(prompt).contains("helpful");
+        assertThat(prompt).contains("Spring Boot");
+        assertThat(prompt).contains("felsökning");
     }
 }

@@ -44,7 +44,7 @@ class ChatServiceTest {
     @BeforeEach
     void setUp() {
         request = new ChatRequest(
-                "coder",
+                "technical-support",
                 "How do I reset a locked account?",
                 null
         );
@@ -58,11 +58,11 @@ class ChatServiceTest {
     @Test
     void shouldCoordinateChatFlowAcrossServices() {
         when(chatMemoryService.resolveSessionId(null)).thenReturn("session-123");
-        when(personalityPromptService.resolvePersonality("coder")).thenReturn("coder");
-        when(personalityPromptService.getSystemPrompt("coder")).thenReturn("You are a coding assistant.");
+        when(personalityPromptService.resolvePersonality("technical-support")).thenReturn("technical-support");
+        when(personalityPromptService.getSystemPrompt("technical-support")).thenReturn("You are a technical support assistant.");
         when(chatMemoryService.getMessages("session-123")).thenReturn(history);
         when(openAiClient.generateResponse(
-                "You are a coding assistant.",
+                "You are a technical support assistant.",
                 "How do I reset a locked account?",
                 history
         )).thenReturn("Reset the account by unlocking the user and issuing a password reset.");
@@ -70,16 +70,16 @@ class ChatServiceTest {
         ChatResponse response = chatService.chat(request);
 
         assertThat(response.response()).isEqualTo("Reset the account by unlocking the user and issuing a password reset.");
-        assertThat(response.personality()).isEqualTo("coder");
+        assertThat(response.personality()).isEqualTo("technical-support");
         assertThat(response.sessionId()).isEqualTo("session-123");
 
         InOrder inOrder = inOrder(chatMemoryService, personalityPromptService, openAiClient);
         inOrder.verify(chatMemoryService).resolveSessionId(null);
-        inOrder.verify(personalityPromptService).resolvePersonality("coder");
-        inOrder.verify(personalityPromptService).getSystemPrompt("coder");
+        inOrder.verify(personalityPromptService).resolvePersonality("technical-support");
+        inOrder.verify(personalityPromptService).getSystemPrompt("technical-support");
         inOrder.verify(chatMemoryService).getMessages("session-123");
         inOrder.verify(openAiClient).generateResponse(
-                "You are a coding assistant.",
+                "You are a technical support assistant.",
                 "How do I reset a locked account?",
                 history
         );
@@ -96,8 +96,8 @@ class ChatServiceTest {
     @Test
     void shouldUseGeneratedSessionIdInResponse() {
         when(chatMemoryService.resolveSessionId(any())).thenReturn("generated-session-id");
-        when(personalityPromptService.resolvePersonality(any())).thenReturn("helper");
-        when(personalityPromptService.getSystemPrompt(any())).thenReturn("You are a helpful assistant.");
+        when(personalityPromptService.resolvePersonality(any())).thenReturn("agent");
+        when(personalityPromptService.getSystemPrompt(any())).thenReturn("You are a professional agent.");
         when(chatMemoryService.getMessages("generated-session-id")).thenReturn(List.of());
         when(openAiClient.generateResponse(any(), eq("How do I reset a locked account?"), eq(List.of())))
                 .thenReturn("Here is a helpful answer.");
@@ -118,11 +118,11 @@ class ChatServiceTest {
     @Test
     void shouldPropagateOpenAiClientExceptionWithoutSavingHistory() {
         when(chatMemoryService.resolveSessionId(null)).thenReturn("session-123");
-        when(personalityPromptService.resolvePersonality("coder")).thenReturn("coder");
-        when(personalityPromptService.getSystemPrompt("coder")).thenReturn("You are a coding assistant.");
+        when(personalityPromptService.resolvePersonality("technical-support")).thenReturn("technical-support");
+        when(personalityPromptService.getSystemPrompt("technical-support")).thenReturn("You are a technical support assistant.");
         when(chatMemoryService.getMessages("session-123")).thenReturn(history);
         when(openAiClient.generateResponse(
-                "You are a coding assistant.",
+                "You are a technical support assistant.",
                 "How do I reset a locked account?",
                 history
         )).thenThrow(new AiServiceUnavailableException(

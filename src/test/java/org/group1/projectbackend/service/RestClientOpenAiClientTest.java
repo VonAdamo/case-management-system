@@ -61,32 +61,17 @@ class RestClientOpenAiClientTest {
                             {
                               "type": "message",
                               "role": "user",
-                              "content": [
-                                {
-                                  "type": "input_text",
-                                  "text": "First question"
-                                }
-                              ]
+                              "content": "First question"
                             },
                             {
                               "type": "message",
                               "role": "assistant",
-                              "content": [
-                                {
-                                  "type": "input_text",
-                                  "text": "First answer"
-                                }
-                              ]
+                              "content": "First answer"
                             },
                             {
                               "type": "message",
                               "role": "user",
-                              "content": [
-                                {
-                                  "type": "input_text",
-                                  "text": "Second question"
-                                }
-                              ]
+                              "content": "Second question"
                             }
                           ]
                         }

@@ -10,7 +10,8 @@ public record ChatResponse(
         String response,
         @Schema(
                 description = "Resolved assistant personality used for the response.",
-                example = "helper"
+                example = "agent",
+                allowableValues = {"agent", "customer-service", "technical-support"}
         )
         String personality,
         @Schema(

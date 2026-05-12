@@ -2,12 +2,18 @@ package org.group1.projectbackend.dto.chat;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record ChatRequest(
         @Schema(
-                description = "Chooses the assistant personality. Supported values: helper, coder, pirate. Defaults to helper if omitted.",
-                example = "helper"
+                description = "Chooses the assistant personality. Supported values: agent, customer-service, technical-support. Defaults to agent if omitted.",
+                example = "agent",
+                allowableValues = {"agent", "customer-service", "technical-support"}
+        )
+        @Pattern(
+                regexp = "agent|customer-service|technical-support",
+                message = "Personality must be one of: agent, customer-service, technical-support"
         )
         @Size(max = 50, message = "Personality must be at most 50 characters")
         String personality,

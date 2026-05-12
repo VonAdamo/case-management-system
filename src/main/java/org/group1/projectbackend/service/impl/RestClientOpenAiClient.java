@@ -16,6 +16,7 @@ import org.group1.projectbackend.exception.AiServiceUnavailableException;
 import org.group1.projectbackend.exception.ChatServiceException;
 import org.group1.projectbackend.exception.OpenAiApiException;
 import org.group1.projectbackend.service.OpenAiClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -35,6 +36,7 @@ public class RestClientOpenAiClient implements OpenAiClient {
     private final OpenAiProperties openAiProperties;
     private final BackoffSleeper backoffSleeper;
 
+    @Autowired
     public RestClientOpenAiClient(RestClient openAiRestClient, OpenAiProperties openAiProperties) {
         this(openAiRestClient, openAiProperties, millis -> {
             try {

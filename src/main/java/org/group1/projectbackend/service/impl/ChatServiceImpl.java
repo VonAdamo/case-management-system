@@ -32,7 +32,7 @@ public class ChatServiceImpl implements ChatService {
     public ChatResponse chat(ChatRequest request) {
         String sessionId = chatMemoryService.resolveSessionId(request.sessionId());
         String resolvedPersonality = personalityPromptService.resolvePersonality(request.personality());
-        String systemPrompt = personalityPromptService.getSystemPrompt(request.personality());
+        String systemPrompt = personalityPromptService.getSystemPrompt(resolvedPersonality);
         List<ChatMessage> history = chatMemoryService.getMessages(sessionId);
         String content = openAiClient.generateResponse(systemPrompt, request.message(), history);
 

@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/chat")
-@Tag(name = "Chat", description = "AI chat endpoint with session memory and supported personalities: helper, coder, pirate.")
+@Tag(name = "Chat", description = "AI chat endpoint with session memory and supported personalities: agent, customer-service, technical-support.")
 public class ChatController {
 
     private final ChatService chatService;
@@ -43,7 +43,7 @@ public class ChatController {
                                             value = """
                                                     {
                                                       "response": "To reset a locked account, unlock the user and send a password reset link.",
-                                                      "personality": "helper",
+                                                      "personality": "agent",
                                                       "sessionId": "9b8f7b30-9b26-4f10-87c8-344f291f0fd4"
                                                     }
                                                     """
@@ -70,7 +70,7 @@ public class ChatController {
                             name = "Chat request",
                             value = """
                                     {
-                                      "personality": "helper",
+                                      "personality": "agent",
                                       "message": "How do I reset a locked account?",
                                       "sessionId": "9b8f7b30-9b26-4f10-87c8-344f291f0fd4"
                                     }

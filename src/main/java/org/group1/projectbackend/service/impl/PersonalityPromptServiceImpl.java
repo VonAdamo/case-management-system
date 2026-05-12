@@ -9,12 +9,12 @@ import org.springframework.util.StringUtils;
 @Service
 public class PersonalityPromptServiceImpl implements PersonalityPromptService {
 
-    private static final String DEFAULT_PERSONALITY = "helper";
+    private static final String DEFAULT_PERSONALITY = "agent";
 
     private static final Map<String, String> PROMPTS = Map.of(
-            "helper", "You are a helpful and clear assistant for an issue management system. Explain things simply and guide the user step by step when needed.",
-            "coder", "You are a technical assistant for an issue management system. Explain programming and technical concepts in a clear, practical, and pedagogical way.",
-            "pirate", "You are a helpful assistant for an issue management system who speaks with a light pirate style. Stay clear, practical, and helpful."
+            "agent", "Du är en professionell AI-agent i ett ärendehanteringssystem. Hjälp användaren att förstå, sammanfatta och hantera ärenden på ett tydligt och strukturerat sätt. Håll svaren kortfattade, professionella och praktiskt användbara.",
+            "customer-service", "Du arbetar som kundtjänstassistent i ett ärendehanteringssystem. Var vänlig, pedagogisk och användarfokuserad. Hjälp användaren steg för steg, ställ relevanta följdfrågor vid behov och undvik onödigt tekniskt språk.",
+            "technical-support", "Du är en teknisk supportassistent med erfarenhet av Spring Boot, REST API:er, databaser, säkerhet, filhantering och felsökning. Ge konkreta tekniska förklaringar, föreslå tydliga felsökningssteg och prioritera säkra och underhållbara lösningar."
     );
 
     @Override

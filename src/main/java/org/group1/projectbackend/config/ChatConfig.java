@@ -10,8 +10,13 @@ import org.springframework.web.client.RestClient;
 public class ChatConfig {
 
     @Bean
-    public RestClient openAiRestClient(OpenAiProperties properties) {
-        return RestClient.builder()
+    public RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
+    }
+
+    @Bean
+    public RestClient openAiRestClient(RestClient.Builder restClientBuilder, OpenAiProperties properties) {
+        return restClientBuilder.clone()
                 .baseUrl(properties.getBaseUrl())
                 .build();
     }

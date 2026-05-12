@@ -37,7 +37,7 @@ class ChatControllerTest {
     void shouldReturnChatResponse() throws Exception {
         ChatResponse response = new ChatResponse(
                 "Here is a helpful answer.",
-                "helper",
+                "agent",
                 "session-123"
         );
 
@@ -48,14 +48,14 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "personality": "helper",
+                                  "personality": "agent",
                                   "message": "How do I reset a locked account?",
                                   "sessionId": "session-123"
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.response").value("Here is a helpful answer."))
-                .andExpect(jsonPath("$.personality").value("helper"))
+                .andExpect(jsonPath("$.personality").value("agent"))
                 .andExpect(jsonPath("$.sessionId").value("session-123"));
     }
 
@@ -80,7 +80,7 @@ class ChatControllerTest {
     void shouldAllowMissingPersonalityAndReturnResolvedValue() throws Exception {
         ChatResponse response = new ChatResponse(
                 "Here is a helpful answer.",
-                "helper",
+                "agent",
                 "session-123"
         );
 
@@ -96,7 +96,7 @@ class ChatControllerTest {
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.personality").value("helper"));
+                .andExpect(jsonPath("$.personality").value("agent"));
     }
 
     @Test
@@ -104,7 +104,7 @@ class ChatControllerTest {
     void shouldAllowMissingSessionIdAndReturnGeneratedValue() throws Exception {
         ChatResponse response = new ChatResponse(
                 "Here is a helpful answer.",
-                "helper",
+                "agent",
                 "generated-session-id"
         );
 
@@ -115,12 +115,29 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "personality": "helper",
+                                  "personality": "agent",
                                   "message": "How do I reset a locked account?"
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sessionId").value("generated-session-id"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void shouldReturnBadRequestForUnsupportedPersonality() throws Exception {
+        mockMvc.perform(post("/api/v1/chat")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "personality": "unsupported-personality",
+                                  "message": "How do I reset a locked account?"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request validation failed"))
+                .andExpect(jsonPath("$.fieldErrors.personality").exists());
     }
 
     @Test
@@ -135,7 +152,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "personality": "helper",
+                                  "personality": "customer-service",
                                   "message": "How do I reset a locked account?"
                                 }
                                 """))
@@ -157,7 +174,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "personality": "helper",
+                                  "personality": "technical-support",
                                   "message": "How do I reset a locked account?"
                                 }
                                 """))
@@ -179,7 +196,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "personality": "helper",
+                                  "personality": "agent",
                                   "message": "How do I reset a locked account?"
                                 }
                                 """))
@@ -196,7 +213,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "personality": "coder",
+                                  "personality": "technical-support",
                                   "message": "How do I reset a locked account?",
                                   "sessionId": "session-123"
                                 }
